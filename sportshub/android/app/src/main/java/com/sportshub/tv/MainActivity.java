@@ -500,9 +500,29 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> web.loadUrl(url));
         }
 
+        /** True while a takeover page covers the hub: no goal horns or clips over it. */
+        @JavascriptInterface
+        public boolean takeoverShowing() {
+            return TakeoverActivity.isShowing();
+        }
+
+        /** True if a takeover was used in the last week, so the dock can offer it again. */
+        @JavascriptInterface
+        public boolean hasTakeover() {
+            return TakeoverActivity.recent(MainActivity.this) != null;
+        }
+
+        @JavascriptInterface
+        public void openTakeover() {
+            Intent i = TakeoverActivity.recent(MainActivity.this);
+            if (i != null) {
+                runOnUiThread(() -> startActivity(i));
+            }
+        }
+
         @JavascriptInterface
         public String version() {
-            return "1.0";
+            return "1.1";
         }
     }
 }

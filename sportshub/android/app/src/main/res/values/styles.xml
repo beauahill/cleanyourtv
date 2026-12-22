@@ -5,4 +5,8 @@
         <item name="android:colorBackground">#07090d</item>
         <item name="android:windowAnimationStyle">@null</item>
     </style>
+    <style name="Theme.SportsHub.Takeover">
+        <item name="android:windowBackground">#060812</item>
+        <item name="android:colorBackground">#060812</item>
+    </style>
 </resources>

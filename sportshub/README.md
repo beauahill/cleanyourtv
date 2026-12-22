@@ -29,6 +29,7 @@ where the real page shows ESPN's team logos.
 | `config.json` | Leagues, favourite teams, dock apps, refresh rates, timezone, fantasy hook. |
 | `static/` | The page: `index.html`, `style.css`, `app.js`, the Outfit font. No build step. `direct.js` is the data layer for stick-only mode. |
 | `android/` | A 100 KB kiosk app (WebView) that makes the page the stick's home screen. |
+| `TAKEOVER.md` | Show any web page full screen over the hub from Home Assistant, for a party or a big game. |
 | `demo/` | ESPN-shaped fixtures so you can develop without hitting ESPN (`--demo`). |
 | `sportshub.service` | systemd unit for the mini PC. |
 | `../examples/onn-4k-streaming-stick/debloat.txt` | What to disable on the stick. |

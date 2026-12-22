@@ -655,6 +655,7 @@
       try { apps = JSON.parse(window.SportsHub.apps()) || []; } catch (e) { apps = []; }
       state.config.apps = apps;
     }
+    if (hasTakeover()) apps = apps.concat([{ label: "NYE", builtin: "takeover", color: "#b8860b" }]);
     apps = apps.concat([{ label: "Hub Settings", builtin: "settings", color: "#3a2c23" }]);
     dock.classList.remove("hidden");
     if (state.config && state.config.dockPosition === "top") $("#app").classList.add("dock-top");
@@ -664,7 +665,8 @@
       t.dataset.focusable = "app";
       t.dataset.package = a.package || "";
       t.dataset.url = a.url || "";
-      const mono = el("span", "mono", a.builtin === "settings" ? "⚙" : initials(a.label));
+      t.dataset.builtin = a.builtin || "";
+      const mono = el("span", "mono", a.builtin === "settings" ? "⚙" : a.builtin === "takeover" ? "★" : initials(a.label));
       mono.style.background = a.color || hashColor(a.label);
       t.appendChild(mono);
       // artwork: explicit "icon" URL in config, else the kiosk's copy of the app's TV banner,
@@ -683,6 +685,10 @@
       dock.appendChild(t);
     });
   }
+
+  // sportshub://takeover (the kiosk app's TakeoverActivity): the last page shown stays in the dock for a week
+  function hasTakeover() { return !!(window.SportsHub && typeof window.SportsHub.hasTakeover === "function" && window.SportsHub.hasTakeover()); }
+  function takeoverShowing() { return !!(window.SportsHub && typeof window.SportsHub.takeoverShowing === "function" && window.SportsHub.takeoverShowing()); }
 
   const iconCache = {};
   function bridgeIcon(pkg) {
@@ -706,6 +712,7 @@
 
   function launchApp(a) {
     if (a.builtin === "settings") { if (window.SportsHubSettings) window.SportsHubSettings.open(); return; }
+    if (a.builtin === "takeover") { window.SportsHub.openTakeover(); return; }
     // 1. the kiosk app's JS bridge (sportshub/android), 2. an intent:// URL (Fully Kiosk, Chrome),
     // 3. a plain URL. Each falls through to the next if unavailable.
     if (window.SportsHub && typeof window.SportsHub.launch === "function" && a.package) {
@@ -943,9 +950,7 @@
       if (g && g.state === "in") enterGameMode(g);
       else if (g) openGame(g);
     } else if (e.dataset.focusable === "app") {
-      const apps = (state.config.apps || []).concat([{ label: "Hub Settings", builtin: "settings" }]);
-      const a = apps[parseInt(e.id.replace("app-", ""), 10)];
-      if (a) launchApp(a);
+      e.click(); // the tile knows its own app (renderDock)
     }
   }
 
@@ -1632,6 +1637,7 @@
   // ends or after "videoSeconds", whichever is first.
   let videoTimer = null;
   function showVideoCallout(word, g, side, fav) {
+    if (takeoverShowing()) return;
     const c = $("#callout");
     const v = $("#callout-video");
     const t = g[side];
@@ -1663,6 +1669,7 @@
   }
 
   function playScoreSound(g, side) {
+    if (takeoverShowing()) return;
     const fav = favoriteFor(g, side) || {};
     const cfg = gmCfg();
     const src = fav.sound != null ? fav.sound : (cfg.sound == null ? "builtin" : cfg.sound);
@@ -1932,7 +1939,12 @@
     setInterval(idleTick, 1000);
     setInterval(gameModeTick, 5000);
     setInterval(() => { if (state.gm.active) loadGameDetails(); }, Math.max(15, gmCfg().refreshSeconds || 15) * 1000);
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) { pinTop(); loadToday(); } });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) return;
+      pinTop();
+      loadToday();
+      // a takeover was just shown for the first time, or its week is up
+      if (state.config && hasTakeover() !== !!$("#dock [data-builtin=takeover]")) renderDock();
+    });
     maybeRunDemo();
   }
 

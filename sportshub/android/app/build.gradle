@@ -10,8 +10,8 @@ android {
         applicationId 'com.sportshub.tv'
         minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.1'
     }
 
     // A checked-in debug keystore so every build (your laptop, GitHub Actions) signs with the

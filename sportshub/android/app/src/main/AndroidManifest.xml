@@ -39,5 +39,25 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <!-- A web page full screen over the hub, opened by a link (see TAKEOVER.md):
+             sportshub://takeover?url=<url-encoded address>. Its own task, so it never ends up
+             inside the home screen's. -->
+        <activity
+            android:name=".TakeoverActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.sportshub.tv.takeover"
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.SportsHub.Takeover"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|locale|fontScale|density"
+            android:screenOrientation="landscape">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="sportshub" android:host="takeover" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>
